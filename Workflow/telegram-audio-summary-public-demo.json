@@ -1,0 +1,150 @@
+{
+  "name": "Telegram Audio Summary - Public Architecture Demo",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "demo-manual-trigger",
+      "name": "01 - Start Public Demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "demo-audio-name",
+              "name": "file_name",
+              "value": "synthetic-audio.ogg",
+              "type": "string"
+            },
+            {
+              "id": "demo-chat-id",
+              "name": "chat_id",
+              "value": "DEMO_CHAT",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "demo-input",
+      "name": "02 - Create Synthetic Audio Metadata",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -360,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => ({ json: { ...item.json, mime_type: \"audio/ogg\", status: \"audio_validated\" } }));"
+      },
+      "id": "demo-normalize",
+      "name": "03 - Normalize Audio Metadata",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "demo-summary",
+              "name": "summary",
+              "value": "Resumen sintético generado para demostrar la salida del proceso.",
+              "type": "string"
+            },
+            {
+              "id": "demo-model",
+              "name": "analysis_provider",
+              "value": "simulated_ai",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "demo-analysis",
+      "name": "04 - Simulate AI Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => ({ json: { status: \"completed\", chat_id: item.json.chat_id, summary: item.json.summary, sent_to_telegram: false, note: \"Public demo does not call external services.\" } }));"
+      },
+      "id": "demo-output",
+      "name": "05 - Build Public Demo Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        360,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "01 - Start Public Demo": {
+      "main": [
+        [
+          {
+            "node": "02 - Create Synthetic Audio Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "02 - Create Synthetic Audio Metadata": {
+      "main": [
+        [
+          {
+            "node": "03 - Normalize Audio Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "03 - Normalize Audio Metadata": {
+      "main": [
+        [
+          {
+            "node": "04 - Simulate AI Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "04 - Simulate AI Summary": {
+      "main": [
+        [
+          {
+            "node": "05 - Build Public Demo Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
